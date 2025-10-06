@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài tập Sinh học 9: Tái bản DNA & Phiên mã RNA</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- MathJax Configuration -->
+    <script>
+        MathJax = {
+          tex: {
+            inlineMath: [['$', '$'], ['\\(', '\\)']]
+          },
+          svg: {
+            fontCache: 'global'
+          },
+          options: {
+            renderActions: {
+                assistiveMml: [], // Vô hiệu hóa AssistiveMML
+            }
+          },
+          chtml: {
+            fontURL: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/output/chtml/fonts/woff-v2'
+          }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+    <style>
+        /* Custom styles for the page */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F0FDF4; /* Light green background */
+        }
+        .tab-button {
+            transition: all 0.3s ease;
+            border-bottom: 4px solid transparent;
+        }
+        .tab-button.active {
+            color: #166534; /* Darker green */
+            border-bottom-color: #FBBF24; /* Amber color */
+            font-weight: 600;
+        }
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border: 1px solid #E5E7EB;
+        }
+        
+        /* Animation for DNA Replication SVG */
+        @keyframes unzip-dna {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-40px); }
+        }
+        @keyframes unzip-dna-bottom {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(40px); }
+        }
+        @keyframes grow-strand {
+            0% { stroke-dashoffset: 500; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .dna-top-strand.animate {
+            animation: unzip-dna 2s ease-in-out forwards;
+        }
+        .dna-bottom-strand.animate {
+            animation: unzip-dna-bottom 2s ease-in-out forwards;
+        }
+        .new-strand {
+            stroke-dasharray: 500;
+            stroke-dashoffset: 500;
+        }
+        .new-strand.animate {
+            animation: grow-strand 3s 1.5s ease-out forwards;
+        }
+
+        /* Animation for RNA Transcription SVG */
+        @keyframes move-polymerase {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(300px); }
+        }
+        @keyframes grow-rna {
+            0% { stroke-dashoffset: 300; transform: scaleX(0); }
+            100% { stroke-dashoffset: 0; transform: scaleX(1); }
+        }
+        .rna-polymerase.animate {
+            animation: move-polymerase 4s ease-in-out forwards;
+        }
+        .rna-strand {
+            stroke-dasharray: 300;
+            stroke-dashoffset: 300;
+            transform-origin: left;
+        }
+        .rna-strand.animate {
+            animation: grow-rna 4s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="overflow-hidden">
+
+    <!-- Splash Screen ("Bìa sách") -->
+    <div id="splash-screen" class="fixed inset-0 bg-gradient-to-br from-green-100 via-green-50 to-yellow-50 z-50 flex flex-col items-center justify-center p-4">
+        <!-- Advertisement -->
+        <div id="ad-banner" class="absolute top-4 right-4 bg-white p-2 rounded-lg shadow-lg flex items-start space-x-2 max-w-xs z-10">
+            <img src="https://i.imgur.com/kRjbTR4.png" alt="Quảng cáo" class="w-24 h-auto rounded">
+            <div class="text-xs text-gray-700">
+                <p class="font-bold">Khám phá thêm kiến thức!</p>
+                <p>Các khóa học Sinh học nâng cao đang chờ bạn.</p>
+            </div>
+            <button onclick="document.getElementById('ad-banner').style.display='none'" class="text-gray-400 hover:text-gray-800">&times;</button>
+        </div>
+
+        <div class="text-center">
+            <h1 class="text-4xl md:text-6xl font-bold text-green-800">TÁI BẢN DNA & PHIÊN MÃ RNA</h1>
+            <p class="mt-4 text-xl text-gray-600">Bài giảng Sinh học lớp 9</p>
+            <p class="mt-2 text-lg text-gray-500">Với Thầy Lâm</p>
+            <button id="start-learning-btn" class="mt-8 px-8 py-4 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold text-lg shadow-lg hover:scale-105 hover:shadow-xl transition-transform duration-300">
+                Bắt đầu học
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content" class="hidden">
+        <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+            <header class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-green-800">Bài học: Tái bản DNA và Phiên mã RNA</h1>
+                <p class="text-gray-600">Cùng thầy Lâm khám phá những câu chuyện diệu kỳ của sự sống!</p>
+            </header>
+
+            <!-- Tab Navigation -->
+            <div class="mb-6 border-b border-gray-200">
+                <nav class="flex justify-center -mb-px space-x-6 sm:space-x-8" aria-label="Tabs">
+                    <button class="tab-button active" onclick="showTab('intro')">Giới thiệu</button>
+                    <button class="tab-button" onclick="showTab('dna')">Tái bản DNA</button>
+                    <button class="tab-button" onclick="showTab('rna')">Phiên mã RNA</button>
+                    <button class="tab-button" onclick="showTab('test')">Kiểm tra</button>
+                </nav>
+            </div>
+
+            <!-- Tab Content -->
+            <div id="tab-content">
+                <!-- Giới thiệu Tab -->
+                <div id="intro" class="tab-pane active">
+                    <div class="content-card p-6 md:p-8 text-center max-w-3xl mx-auto">
+                        <h2 class="text-2xl font-bold text-emerald-700 mb-4">Lời chào từ Thầy Lâm</h2>
+                        <p class="text-gray-700 leading-relaxed">
+                            Chào các em học sinh thân mến! Hôm nay, thầy trò chúng ta sẽ cùng nhau khám phá một câu chuyện vô cùng kỳ diệu, một câu chuyện xảy ra bên trong hàng tỷ tế bào của chính chúng ta mỗi giây.
+                            <br><br>
+                            Hãy tưởng tượng, mỗi tế bào là một vương quốc thu nhỏ, và trong thư viện hoàng gia của vương quốc đó, có một cuốn sách báu vật chứa đựng mọi bí mật để xây dựng và vận hành vương quốc. Cuốn sách đó chính là <strong class="text-green-700">DNA</strong>. Bài học hôm nay sẽ kể cho các em nghe câu chuyện về cách "cuốn sách" này được sao chép một cách hoàn hảo để truyền lại cho các thế hệ vương quốc mới, và cách các "chỉ thị" trong sách được chép ra để sử dụng hàng ngày.
+                            <br><br>
+                            Hãy cùng bắt đầu hành trình khám phá nhé!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Tái bản DNA Tab -->
+                <div id="dna" class="tab-pane hidden">
+                    <div class="grid lg:grid-cols-2 gap-8">
+                        <div class="content-card p-6">
+                            <h2 class="text-2xl font-bold text-emerald-700 mb-4">Chủ đề 1: Tái bản DNA - "Nhân đôi cuốn sách báu"</h2>
+                            <div class="space-y-4 text-gray-700">
+                                <p>Tái bản DNA là quá trình tạo ra hai phân tử DNA con giống hệt DNA mẹ. Giống như một người thủ thư cẩn thận sao chép từng trang sách quý vậy.</p>
+                                <h3 class="font-semibold text-lg text-green-800">Nguyên tắc chính:</h3>
+                                <ul class="list-disc list-inside space-y-2">
+                                    <li><strong>Nguyên tắc bổ sung (NTBS):</strong> A luôn liên kết với T bằng 2 liên kết hydro, G luôn liên kết với X bằng 3 liên kết hydro. $A_{mẹ}-T_{mt}$, $T_{mẹ}-A_{mt}$, $G_{mẹ}-X_{mt}$, $X_{mẹ}-G_{mt}$.</li>
+                                    <li><strong>Nguyên tắc bán bảo toàn:</strong> Trong mỗi DNA con, có một mạch là của DNA mẹ và mạch còn lại được tổng hợp mới từ môi trường.</li>
+                                </ul>
+                                <h3 class="font-semibold text-lg text-green-800">Công thức cần nhớ:</h3>
+                                <p>Nếu gọi $N$ là tổng số Nu của DNA mẹ, sau $k$ lần tái bản:</p>
+                                <ul class="list-disc list-inside space-y-2">
+                                    <li>Số phân tử DNA con tạo ra: $2^k$</li>
+                                    <li>Số Nu môi trường cung cấp: $N_{mtcc} = N \times (2^k - 1)$</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="content-card p-6 flex flex-col items-center">
+                            <h3 class="text-xl font-bold text-emerald-700 mb-4">Mô phỏng quá trình Tái bản DNA</h3>
+                            <svg id="dna-svg" viewBox="0 0 500 200" class="w-full max-w-md">
+                                <!-- DNA strands -->
+                                <g class="dna-top-strand">
+                                    <path d="M 50 80 Q 100 60, 150 80 T 250 80 T 350 80 T 450 80" stroke="#10B981" fill="none" stroke-width="5" stroke-linecap="round"/>
+                                    <!-- Bases -->
+                                    <text x="70" y="75" fill="#10B981">A</text><text x="120" y="75" fill="#10B981">T</text><text x="170" y="75" fill="#10B981">G</text><text x="220" y="75" fill="#10B981">X</text>
+                                </g>
+                                <g class="dna-bottom-strand">
+                                    <path d="M 50 120 Q 100 140, 150 120 T 250 120 T 350 120 T 450 120" stroke="#FBBF24" fill="none" stroke-width="5" stroke-linecap="round"/>
+                                    <!-- Bases -->
+                                    <text x="70" y="125" fill="#FBBF24">T</text><text x="120" y="125" fill="#FBBF24">A</text><text x="170" y="125" fill="#FBBF24">X</text><text x="220" y="125" fill="#FBBF24">G</text>
+                                </g>
+                                <!-- New strands (initially invisible) -->
+                                <path id="new-bottom-strand" class="new-strand" d="M 50 120 Q 100 140, 150 120 T 250 120 T 350 120 T 450 120" stroke="#FBBF24" opacity="0.7" fill="none" stroke-width="5" stroke-linecap="round"/>
+                                <path id="new-top-strand" class="new-strand" d="M 50 80 Q 100 60, 150 80 T 250 80 T 350 80 T 450 80" stroke="#10B981" opacity="0.7" fill="none" stroke-width="5" stroke-linecap="round"/>
+                            </svg>
+                             <button onclick="animateDNA()" class="mt-4 px-6 py-2 rounded-lg bg-green-600 text-white font-semibold shadow hover:bg-green-700 transition">Chạy mô phỏng</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phiên mã RNA Tab -->
+                <div id="rna" class="tab-pane hidden">
+                     <div class="grid lg:grid-cols-2 gap-8">
+                        <div class="content-card p-6">
+                            <h2 class="text-2xl font-bold text-emerald-700 mb-4">Chủ đề 2: Phiên mã RNA - "Chép lại chỉ thị"</h2>
+                            <div class="space-y-4 text-gray-700">
+                                <p>Nếu DNA là cuốn sách gốc, thì phiên mã là quá trình "chép" một đoạn chỉ thị quan trọng ra một "tờ giấy" gọi là RNA để mang đi sử dụng.</p>
+                                <h3 class="font-semibold text-lg text-green-800">Nguyên tắc chính:</h3>
+                                <ul class="list-disc list-inside space-y-2">
+                                    <li>Diễn ra trên một mạch của gen (mạch gốc).</li>
+                                    <li><strong>Nguyên tắc bổ sung:</strong> $A_{gốc}$ liên kết với $U_{mt}$, $T_{gốc}$ với $A_{mt}$, $G_{gốc}$ với $X_{mt}$, $X_{gốc}$ với $G_{mt}$. Lưu ý: RNA không có T, thay bằng U (Uracil).</li>
+                                </ul>
+                                <h3 class="font-semibold text-lg text-green-800">Ví dụ:</h3>
+                                <p>Mạch gốc DNA: <span class="font-mono text-blue-600">- T A X G -</span></p>
+                                <p>Mạch mARN: <span class="font-mono text-red-600">- A U G X -</span></p>
+                                <h3 class="font-semibold text-lg text-green-800">Công thức:</h3>
+                                <p>Gọi $rN$ là số ribonucleotit của mARN:</p>
+                                <ul class="list-disc list-inside space-y-2">
+                                    <li>$rN = N_{gen} / 2$</li>
+                                    <li>$rA = T_{gốc}$, $rU = A_{gốc}$, $rG = X_{gốc}$, $rX = G_{gốc}$</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="content-card p-6 flex flex-col items-center">
+                            <h3 class="text-xl font-bold text-emerald-700 mb-4">Mô phỏng quá trình Phiên mã</h3>
+                            <svg id="rna-svg" viewBox="0 0 500 200" class="w-full max-w-md">
+                                <!-- DNA Template Strand -->
+                                <path d="M 50 100 H 450" stroke="#10B981" fill="none" stroke-width="5" stroke-linecap="round" />
+                                <text x="60" y="90" fill="#10B981" class="font-mono">T</text>
+                                <text x="100" y="90" fill="#10B981" class="font-mono">A</text>
+                                <text x="140" y="90" fill="#10B981" class="font-mono">X</text>
+                                <text x="180" y="90" fill="#10B981" class="font-mono">G</text>
+                                <text x="220" y="90" fill="#10B981" class="font-mono">T</text>
+                                
+                                <!-- RNA Polymerase -->
+                                <rect class="rna-polymerase" x="50" y="85" width="60" height="30" rx="15" fill="#3B82F6" opacity="0.8" />
+                                
+                                <!-- Growing RNA Strand -->
+                                <path class="rna-strand" d="M 50 115 H 350" stroke="#EF4444" fill="none" stroke-width="4" stroke-linecap="round"/>
+                                <g id="rna-bases" class="opacity-0">
+                                    <text x="60" y="125" fill="#EF4444" class="font-mono">A</text>
+                                    <text x="100" y="125" fill="#EF4444" class="font-mono">U</text>
+                                    <text x="140" y="125" fill="#EF4444" class="font-mono">G</text>
+                                    <text x="180" y="125" fill="#EF4444" class="font-mono">X</text>
+                                </g>
+                            </svg>
+                             <button onclick="animateRNA()" class="mt-4 px-6 py-2 rounded-lg bg-blue-600 text-white font-semibold shadow hover:bg-blue-700 transition">Chạy mô phỏng</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kiểm tra Tab -->
+                <div id="test" class="tab-pane hidden">
+                     <div class="content-card p-2 sm:p-4">
+                        <h2 class="text-2xl font-bold text-center text-emerald-700 mb-4">Kiểm tra kiến thức</h2>
+                        <div class="aspect-w-16 aspect-h-9 w-full">
+                           <iframe class="w-full h-[600px] md:h-[800px] border-0 rounded-lg" src="https://bio9-20251006.netlify.app/" title="Bài kiểm tra Sinh học 9"></iframe>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Splash Screen & Main Content Logic ---
+        const splashScreen = document.getElementById('splash-screen');
+        const mainContent = document.getElementById('main-content');
+        const startBtn = document.getElementById('start-learning-btn');
+
+        startBtn.addEventListener('click', () => {
+            splashScreen.classList.add('opacity-0', 'transition-opacity', 'duration-500');
+            setTimeout(() => {
+                splashScreen.style.display = 'none';
+                mainContent.classList.remove('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }, 500);
+        });
+
+        // --- Tab Navigation Logic ---
+        const tabs = document.querySelectorAll('.tab-button');
+        const panes = document.querySelectorAll('.tab-pane');
+
+        function showTab(tabId) {
+            // Hide all panes and deactivate all tabs
+            panes.forEach(pane => {
+                pane.classList.add('hidden');
+                pane.classList.remove('active');
+            });
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show the selected pane and activate the corresponding tab
+            const activePane = document.getElementById(tabId);
+            activePane.classList.remove('hidden');
+            activePane.classList.add('active');
+
+            const activeButton = Array.from(tabs).find(t => t.getAttribute('onclick').includes(`'${tabId}'`));
+            if (activeButton) {
+                activeButton.classList.add('active');
+            }
+        }
+
+        // --- SVG Animation Logic ---
+        function animateDNA() {
+            // Reset animation
+            const dnaTop = document.querySelector('.dna-top-strand');
+            const dnaBottom = document.querySelector('.dna-bottom-strand');
+            const newTop = document.getElementById('new-top-strand');
+            const newBottom = document.getElementById('new-bottom-strand');
+
+            [dnaTop, dnaBottom, newTop, newBottom].forEach(el => {
+                el.classList.remove('animate');
+                // Void -> reflow trick to restart animation
+                void el.offsetWidth;
+            });
+
+            // Position new strands correctly for animation
+            newTop.style.transform = `translateY(${dnaTop.getBoundingClientRect().height + 45}px)`;
+            newBottom.style.transform = `translateY(-${dnaBottom.getBoundingClientRect().height + 45}px)`;
+
+
+            // Start animation
+            setTimeout(() => {
+                dnaTop.classList.add('animate');
+                dnaBottom.classList.add('animate');
+                newTop.classList.add('animate');
+                newBottom.classList.add('animate');
+            }, 100);
+        }
+
+        function animateRNA() {
+            // Reset animation
+            const polymerase = document.querySelector('.rna-polymerase');
+            const rnaStrand = document.querySelector('.rna-strand');
+            const rnaBases = document.getElementById('rna-bases');
+            
+            [polymerase, rnaStrand].forEach(el => {
+                el.classList.remove('animate');
+                void el.offsetWidth;
+            });
+            rnaBases.classList.add('opacity-0');
+
+            // Start animation
+            setTimeout(() => {
+                polymerase.classList.add('animate');
+                rnaStrand.classList.add('animate');
+                setTimeout(() => rnaBases.classList.remove('opacity-0'), 100);
+            }, 100);
+        }
+        
+        // Initialize with the first tab
+        document.addEventListener('DOMContentLoaded', () => {
+            showTab('intro');
+        });
+
+    </script>
+
+</body>
+</html>
